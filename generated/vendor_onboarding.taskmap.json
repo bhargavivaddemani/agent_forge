@@ -1,0 +1,104 @@
+{
+  "name": "vendor_onboarding",
+  "steps": [
+    {
+      "id": "do_1",
+      "description": "A new vendor must submit a registration form with tax and bank details",
+      "kind": "action",
+      "outcomes": {
+        "done": "do_2"
+      }
+    },
+    {
+      "id": "do_2",
+      "description": "First check that all required documents are present",
+      "kind": "action",
+      "outcomes": {
+        "done": "check_3"
+      }
+    },
+    {
+      "id": "check_3",
+      "description": "Check: something is missing",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_3",
+        "no": "check_4"
+      }
+    },
+    {
+      "id": "do_3",
+      "description": "ask the vendor to resubmit",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    },
+    {
+      "id": "check_4",
+      "description": "Check: the documents are complete",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_4",
+        "no": "check_5"
+      }
+    },
+    {
+      "id": "do_4",
+      "description": "run a compliance check",
+      "kind": "action",
+      "outcomes": {
+        "done": "check_5"
+      }
+    },
+    {
+      "id": "check_5",
+      "description": "Check: the compliance check fails",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_5",
+        "no": "check_6"
+      }
+    },
+    {
+      "id": "do_5",
+      "description": "reject the vendor and record the reason",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    },
+    {
+      "id": "check_6",
+      "description": "Check: it passes",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_6",
+        "no": "do_7"
+      }
+    },
+    {
+      "id": "do_6",
+      "description": "create the vendor in the finance system and send a welcome email",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    },
+    {
+      "id": "do_7",
+      "description": "Contracts above 50000 also need legal review",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    }
+  ],
+  "tools": [
+    "email",
+    "finance system"
+  ],
+  "open_questions": [
+    "How long do we keep rejected vendor records?"
+  ]
+}

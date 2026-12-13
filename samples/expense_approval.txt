@@ -1,0 +1,10 @@
+Discovery session: expense claim approval
+Expert: Accounts team lead
+
+When a claim comes in, first check that a receipt is attached.
+If there is no receipt, reject the claim and tell the employee.
+If the amount is under 5000, approve it.
+If the amount is 5000 or more, send it to the department manager.
+The manager approves or rejects within 3 days.
+We use the finance system to record the final decision and email to notify people.
+Not sure what happens when the manager is on leave.

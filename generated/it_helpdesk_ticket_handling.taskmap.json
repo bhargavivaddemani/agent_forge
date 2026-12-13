@@ -1,0 +1,113 @@
+{
+  "name": "it_helpdesk_ticket_handling",
+  "steps": [
+    {
+      "id": "do_1",
+      "description": "Every new ticket is first classified as hardware, software or access",
+      "kind": "action",
+      "outcomes": {
+        "done": "check_2"
+      }
+    },
+    {
+      "id": "check_2",
+      "description": "Check: Access tickets",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_2",
+        "no": "check_3"
+      }
+    },
+    {
+      "id": "do_2",
+      "description": "route to the identity team",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    },
+    {
+      "id": "check_3",
+      "description": "Check: software tickets",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_3",
+        "no": "check_4"
+      }
+    },
+    {
+      "id": "do_3",
+      "description": "search the knowledge base first",
+      "kind": "action",
+      "outcomes": {
+        "done": "check_4"
+      }
+    },
+    {
+      "id": "check_4",
+      "description": "Check: the knowledge base has a fix",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_4",
+        "no": "check_5"
+      }
+    },
+    {
+      "id": "do_4",
+      "description": "send the fix to the user and close the ticket",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    },
+    {
+      "id": "check_5",
+      "description": "Check: there is no fix",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_5",
+        "no": "check_6"
+      }
+    },
+    {
+      "id": "do_5",
+      "description": "assign the ticket to a support engineer",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    },
+    {
+      "id": "check_6",
+      "description": "Check: Hardware tickets",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_6",
+        "no": "do_7"
+      }
+    },
+    {
+      "id": "do_6",
+      "description": "route to the field engineer",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    },
+    {
+      "id": "do_7",
+      "description": "Urgent tickets from executives skip the queue",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    }
+  ],
+  "tools": [
+    "ticketing system",
+    "knowledge base"
+  ],
+  "open_questions": [
+    "Not clear who decides what counts as urgent."
+  ]
+}

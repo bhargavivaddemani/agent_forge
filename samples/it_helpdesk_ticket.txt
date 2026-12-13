@@ -1,0 +1,12 @@
+Discovery session: IT helpdesk ticket handling
+Expert: IT support lead
+
+Every new ticket is first classified as hardware, software or access.
+Access tickets (password reset, new account) go to the identity team.
+For software tickets, search the knowledge base first.
+If the knowledge base has a fix, send the fix to the user and close the ticket.
+If there is no fix, assign the ticket to a support engineer.
+Hardware tickets always go to the field engineer.
+Urgent tickets from executives skip the queue.
+We use the ticketing system and the knowledge base.
+Not clear who decides what counts as urgent.

@@ -1,0 +1,11 @@
+Discovery session: vendor onboarding
+Expert: Procurement manager
+
+A new vendor must submit a registration form with tax and bank details.
+First check that all required documents are present.
+If something is missing, ask the vendor to resubmit.
+If the documents are complete, run a compliance check.
+If the compliance check fails, reject the vendor and record the reason.
+If it passes, create the vendor in the finance system and send a welcome email.
+Contracts above 50000 also need legal review.
+Open question: how long do we keep rejected vendor records?

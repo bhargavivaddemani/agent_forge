@@ -1,0 +1,79 @@
+{
+  "name": "expense_claim_approval",
+  "steps": [
+    {
+      "id": "do_1",
+      "description": "When a claim comes in, first check that a receipt is attached",
+      "kind": "action",
+      "outcomes": {
+        "done": "check_2"
+      }
+    },
+    {
+      "id": "check_2",
+      "description": "Check: there is no receipt",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_2",
+        "no": "check_3"
+      }
+    },
+    {
+      "id": "do_2",
+      "description": "reject the claim and tell the employee",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    },
+    {
+      "id": "check_3",
+      "description": "Check: the amount is under 5000",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_3",
+        "no": "check_4"
+      }
+    },
+    {
+      "id": "do_3",
+      "description": "approve it",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    },
+    {
+      "id": "check_4",
+      "description": "Check: the amount is 5000 or more",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_4",
+        "no": "do_5"
+      }
+    },
+    {
+      "id": "do_4",
+      "description": "send it to the department manager",
+      "kind": "action",
+      "outcomes": {
+        "done": "do_5"
+      }
+    },
+    {
+      "id": "do_5",
+      "description": "The manager approves or rejects within 3 days",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      }
+    }
+  ],
+  "tools": [
+    "email",
+    "finance system"
+  ],
+  "open_questions": [
+    "Not sure what happens when the manager is on leave."
+  ]
+}
