@@ -131,3 +131,16 @@ Options: only a Python function, only an MCP server, both
 Chosen: both
 Reason: The function is easy to test; the MCP server and client show the real protocol, and any failure in
 the MCP call is turned into ConnectionError so the same retry applies.
+
+## Decision 21: Streamlit for the live app
+Options: port the logic to JavaScript for a static site, build an API plus a separate front end, Streamlit
+Chosen: Streamlit
+Reason: The visitor runs the real Python code (extractor, generator and the generated agent), not a copy of it.
+It is one small file, free to host, and tested without a browser using Streamlit's own test runner.
+Trade-off: a visitor needs the app link; it is not a static page, and free hosting sleeps when unused.
+
+## Decision 22: The app only runs code Forge generated, and holds no keys
+Options: let visitors upload agents, let visitors paste code, run only generated agents
+Chosen: only generated agents, notes capped at 5000 characters, no model key in the app
+Reason: The generated code comes from a fixed template; every piece of visitor text ends up as a quoted string or
+a one-line comment. Model questions are answered by the visitor, so nobody's key can be used or leaked.

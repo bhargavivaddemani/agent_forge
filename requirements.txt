@@ -1,3 +1,4 @@
 langgraph
 pytest
 mcp>=2
+streamlit

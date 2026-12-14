@@ -50,6 +50,17 @@ python -m forge samples/hostel_leave_request.txt --out generated
 python generated/hostel_leave_request.py
 ```
 
+## Live app (try it in the browser)
+```
+streamlit run webapp/app.py
+```
+Write notes (or start from an example), see the steps it found, read the agent it wrote, answer the
+questions yourself and watch which steps run. You can download the agent, the task map, the report, and
+a test case in the format agent-guard reads.
+
+To put it online for free: go to share.streamlit.io, sign in with GitHub, choose **New app**, pick this repo,
+branch `main`, main file `webapp/app.py`, and under advanced settings choose Python 3.12.
+
 ## Live run (real parts plugged in)
 `forge/demo_hostel.py` loads the generated hostel agent, adds real rules, a model for the judge step,
 and the leave records tool.
@@ -71,7 +82,8 @@ forge/tools/  leave records tool, its MCP server, and an MCP client
 forge/        gemini.py, judge.py, live.py, demo_hostel.py (plugging in real parts)
 data/         sample leave records
 generated/    output for the samples (a test checks it is up to date)
-tests/        66 pytest tests
+webapp/       the Streamlit app
+tests/        70 pytest tests
 .github/      CI: tests run on every push
 DECISIONS.md  every design choice, with options and reasons
 ```
@@ -90,4 +102,5 @@ DECISIONS.md  every design choice, with options and reasons
 - [x] M4 report and LLM extractor
 - [x] M5 command line
 - [x] M6 judge and tool steps, hostel sample, Gemini adapter, MCP tool
-- [ ] M7 website and demo
+- [x] M7 live Streamlit app
+- [ ] M8 project website with a link to the live app
