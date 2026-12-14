@@ -3,8 +3,9 @@
 Workflow:  it_helpdesk_ticket_handling
 Archetype: triage-and-route
 
-Check nodes read their answer from state["answers"] ("yes" or "no", default "no").
-Replace that lookup with the real rule or tool call for each check.
+Checks: register a function in RULES[step_id] that returns True or False from the state.
+Without one, the answer is read from state["answers"] (default "no").
+Judge steps call JUDGE (a model) and tool steps call TOOLS (real tools).
 """
 from typing import TypedDict
 
@@ -12,12 +13,17 @@ from langgraph.graph import END, START, StateGraph
 
 
 class State(TypedDict, total=False):
+    request: dict
+    facts: dict
     answers: dict[str, str]
     answer: str
     trace: list[str]
     result: str
     category: str
     assigned_to: str
+
+
+RULES: dict = {}
 
 
 def _route(state: State) -> str:
@@ -31,7 +37,8 @@ def do_1(state: State) -> dict:
 
 def check_2(state: State) -> dict:
     # Check: Access tickets
-    answer = state.get("answers", {}).get("check_2", "no")
+    rule = RULES.get("check_2")
+    answer = ("yes" if rule(state) else "no") if rule else state.get("answers", {}).get("check_2", "no")
     return {"answer": answer, "trace": state.get("trace", []) + ["check_2"]}
 
 
@@ -42,7 +49,8 @@ def do_2(state: State) -> dict:
 
 def check_3(state: State) -> dict:
     # Check: software tickets
-    answer = state.get("answers", {}).get("check_3", "no")
+    rule = RULES.get("check_3")
+    answer = ("yes" if rule(state) else "no") if rule else state.get("answers", {}).get("check_3", "no")
     return {"answer": answer, "trace": state.get("trace", []) + ["check_3"]}
 
 
@@ -53,7 +61,8 @@ def do_3(state: State) -> dict:
 
 def check_4(state: State) -> dict:
     # Check: the knowledge base has a fix
-    answer = state.get("answers", {}).get("check_4", "no")
+    rule = RULES.get("check_4")
+    answer = ("yes" if rule(state) else "no") if rule else state.get("answers", {}).get("check_4", "no")
     return {"answer": answer, "trace": state.get("trace", []) + ["check_4"]}
 
 
@@ -64,7 +73,8 @@ def do_4(state: State) -> dict:
 
 def check_5(state: State) -> dict:
     # Check: there is no fix
-    answer = state.get("answers", {}).get("check_5", "no")
+    rule = RULES.get("check_5")
+    answer = ("yes" if rule(state) else "no") if rule else state.get("answers", {}).get("check_5", "no")
     return {"answer": answer, "trace": state.get("trace", []) + ["check_5"]}
 
 
@@ -75,7 +85,8 @@ def do_5(state: State) -> dict:
 
 def check_6(state: State) -> dict:
     # Check: Hardware tickets
-    answer = state.get("answers", {}).get("check_6", "no")
+    rule = RULES.get("check_6")
+    answer = ("yes" if rule(state) else "no") if rule else state.get("answers", {}).get("check_6", "no")
     return {"answer": answer, "trace": state.get("trace", []) + ["check_6"]}
 
 

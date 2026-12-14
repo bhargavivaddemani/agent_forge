@@ -1,0 +1,11 @@
+Discovery session: hostel leave request
+Expert: Hostel warden
+
+Look up the student's remaining leave days in the leave records.
+If it is exam week, reject the leave request.
+If the student has no leave days left, reject the leave request.
+If the leave is longer than 3 days, call the parents to confirm.
+If the reason sounds genuine (ask the model), approve the leave.
+Otherwise send the request to the warden for a decision.
+We use the leave records and email to notify the student.
+Not sure what happens during festival holidays.

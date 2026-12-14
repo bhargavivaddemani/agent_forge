@@ -10,7 +10,7 @@ import json
 from dataclasses import asdict, dataclass, field
 
 END = "END"
-STEP_KINDS = {"check", "action"}
+STEP_KINDS = {"check", "judge", "action", "tool"}
 
 
 class TaskMapError(ValueError):
@@ -21,8 +21,10 @@ class TaskMapError(ValueError):
 class Step:
     """One step of a workflow.
 
-    kind="check":  looks at the data and picks one of several outcomes.
+    kind="check":  a rule looks at the data and picks one of several outcomes.
+    kind="judge":  like a check, but a language model answers yes or no.
     kind="action": does something, then moves on (single outcome, "done").
+    kind="tool":   calls a tool; outcomes are "done" and optionally "failed".
     outcomes maps an outcome label to the next step id, or to END.
     """
 
@@ -30,6 +32,7 @@ class Step:
     description: str
     kind: str
     outcomes: dict[str, str] = field(default_factory=dict)
+    tool: str = ""
 
 
 @dataclass
@@ -51,8 +54,13 @@ class TaskMap:
                 raise TaskMapError(f"step {step.id}: unknown kind {step.kind!r}")
             if not step.outcomes:
                 raise TaskMapError(f"step {step.id}: no outcomes")
-            if step.kind == "check" and len(step.outcomes) < 2:
-                raise TaskMapError(f"step {step.id}: a check needs at least 2 outcomes")
+            if step.kind in ("check", "judge") and len(step.outcomes) < 2:
+                raise TaskMapError(f"step {step.id}: a {step.kind} needs at least 2 outcomes")
+            if step.kind == "tool":
+                if not step.tool:
+                    raise TaskMapError(f"step {step.id}: a tool step needs a tool name")
+                if "done" not in step.outcomes:
+                    raise TaskMapError(f"step {step.id}: a tool step needs a 'done' outcome")
             for label, target in step.outcomes.items():
                 if target not in known:
                     raise TaskMapError(

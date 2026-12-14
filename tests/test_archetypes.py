@@ -15,6 +15,7 @@ SAMPLES = Path(__file__).resolve().parent.parent / "samples"
         ("expense_approval", "approval-flow"),
         ("it_helpdesk_ticket", "triage-and-route"),
         ("vendor_onboarding", "intake-validate-record"),
+        ("hostel_leave_request", "approval-flow"),
     ],
 )
 def test_samples_get_expected_archetype(name: str, expected: str):

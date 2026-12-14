@@ -89,3 +89,45 @@ Options: fail immediately, retry blindly, retry with feedback
 Chosen: one retry that tells the model what was wrong
 Reason: Most bad replies are small (broken JSON, a dangling step id); feeding the
 validation error back fixes them cheaply. After that it fails with a clear error.
+
+## Decision 14: Two more step kinds, "judge" and "tool"
+Options: keep check/action only, add a model-decided step and a tool step
+Chosen: add both
+Reason: Some decisions are about meaning ("does the reason sound genuine?") and some need data from a
+system. A plain if/else cannot do either, which is the case for generating agents instead of writing rules by hand.
+
+## Decision 15: The expert marks judgement with "(ask the model)"
+Options: guess from the wording, let an LLM guess, a visible marker in the notes
+Chosen: a marker
+Reason: Whether a decision needs a model is a design choice the expert and engineer should make on purpose.
+A marker keeps the extractor deterministic and the notes readable.
+
+## Decision 16: Generated agents have replaceable hooks (RULES, JUDGE, TOOLS)
+Options: generate code that must be edited by hand, generate code that calls forge, generate standalone code with hooks
+Chosen: standalone code with hooks
+Reason: The agent runs and can be tested before anything real exists, agent-guard can load it without forge,
+and real rules, models and tools are plugged in without editing generated code.
+
+## Decision 17: Tool calls get 3 attempts, then end cleanly
+Options: crash on the first error, retry forever, retry 3 times then stop with a clear result
+Chosen: 3 attempts, then the result "tool failed: <name>"
+Reason: Short outages are common, so retry; endless retry hides a real outage. Only ConnectionError and
+TimeoutError are retried, because any other error is a bug and should not be hidden.
+Trade-off: no waiting between attempts yet; a real deployment would add a short backoff.
+
+## Decision 18: Unclear model replies count as "no"
+Options: crash, guess yes, treat as no
+Chosen: no
+Reason: For approval workflows the safe default is not to approve. A "no" sends the request to a person.
+
+## Decision 19: Gemini over plain HTTP, no SDK
+Options: Anthropic SDK, Google SDK, plain HTTP
+Chosen: plain HTTP for Gemini, with the model name configurable
+Reason: A free key is enough to try the project, there is no extra dependency, and the whole adapter is small
+enough to read and test with a fake response.
+
+## Decision 20: The tool is a real MCP server, with a plain function underneath
+Options: only a Python function, only an MCP server, both
+Chosen: both
+Reason: The function is easy to test; the MCP server and client show the real protocol, and any failure in
+the MCP call is turned into ConnectionError so the same retry applies.

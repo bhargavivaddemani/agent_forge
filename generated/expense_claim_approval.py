@@ -3,8 +3,9 @@
 Workflow:  expense_claim_approval
 Archetype: approval-flow
 
-Check nodes read their answer from state["answers"] ("yes" or "no", default "no").
-Replace that lookup with the real rule or tool call for each check.
+Checks: register a function in RULES[step_id] that returns True or False from the state.
+Without one, the answer is read from state["answers"] (default "no").
+Judge steps call JUDGE (a model) and tool steps call TOOLS (real tools).
 """
 from typing import TypedDict
 
@@ -12,12 +13,17 @@ from langgraph.graph import END, START, StateGraph
 
 
 class State(TypedDict, total=False):
+    request: dict
+    facts: dict
     answers: dict[str, str]
     answer: str
     trace: list[str]
     result: str
     decision: str
     reason: str
+
+
+RULES: dict = {}
 
 
 def _route(state: State) -> str:
@@ -31,7 +37,8 @@ def do_1(state: State) -> dict:
 
 def check_2(state: State) -> dict:
     # Check: there is no receipt
-    answer = state.get("answers", {}).get("check_2", "no")
+    rule = RULES.get("check_2")
+    answer = ("yes" if rule(state) else "no") if rule else state.get("answers", {}).get("check_2", "no")
     return {"answer": answer, "trace": state.get("trace", []) + ["check_2"]}
 
 
@@ -42,7 +49,8 @@ def do_2(state: State) -> dict:
 
 def check_3(state: State) -> dict:
     # Check: the amount is under 5000
-    answer = state.get("answers", {}).get("check_3", "no")
+    rule = RULES.get("check_3")
+    answer = ("yes" if rule(state) else "no") if rule else state.get("answers", {}).get("check_3", "no")
     return {"answer": answer, "trace": state.get("trace", []) + ["check_3"]}
 
 
@@ -53,7 +61,8 @@ def do_3(state: State) -> dict:
 
 def check_4(state: State) -> dict:
     # Check: the amount is 5000 or more
-    answer = state.get("answers", {}).get("check_4", "no")
+    rule = RULES.get("check_4")
+    answer = ("yes" if rule(state) else "no") if rule else state.get("answers", {}).get("check_4", "no")
     return {"answer": answer, "trace": state.get("trace", []) + ["check_4"]}
 
 

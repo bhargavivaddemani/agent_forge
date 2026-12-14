@@ -11,7 +11,7 @@ def load(name: str) -> str:
     return (SAMPLES / f"{name}.txt").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("name", ["expense_approval", "it_helpdesk_ticket", "vendor_onboarding"])
+@pytest.mark.parametrize("name", ["expense_approval", "it_helpdesk_ticket", "vendor_onboarding", "hostel_leave_request"])
 def test_samples_give_valid_task_maps(name: str):
     task_map = extract(load(name))
     task_map.validate()
@@ -45,3 +45,13 @@ def test_open_question_prefix_is_cleaned():
 def test_empty_notes_rejected():
     with pytest.raises(ExtractionError):
         extract("Discovery session: nothing\nExpert: nobody\n")
+
+
+def test_hostel_has_tool_and_judge_steps():
+    task_map = extract(load("hostel_leave_request"))
+    by_id = {s.id: s for s in task_map.steps}
+    assert by_id["do_1"].kind == "tool" and by_id["do_1"].tool == "leave_records"
+    assert by_id["do_1"].outcomes == {"done": "check_2", "failed": "END"}
+    assert by_id["check_5"].kind == "judge"
+    assert by_id["check_5"].description == "Judge: the reason sounds genuine"
+    assert "leave records" in task_map.tools

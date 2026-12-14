@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
-NAMES = ["expense_approval", "it_helpdesk_ticket", "vendor_onboarding"]
+NAMES = ["expense_approval", "it_helpdesk_ticket", "vendor_onboarding", "hostel_leave_request"]
 
 
 @pytest.mark.parametrize("name", NAMES)

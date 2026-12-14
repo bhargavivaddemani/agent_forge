@@ -1,0 +1,107 @@
+{
+  "name": "hostel_leave_request",
+  "steps": [
+    {
+      "id": "do_1",
+      "description": "Look up the student's remaining leave days",
+      "kind": "tool",
+      "outcomes": {
+        "done": "check_2",
+        "failed": "END"
+      },
+      "tool": "leave_records"
+    },
+    {
+      "id": "check_2",
+      "description": "Check: it is exam week",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_2",
+        "no": "check_3"
+      },
+      "tool": ""
+    },
+    {
+      "id": "do_2",
+      "description": "reject the leave request",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      },
+      "tool": ""
+    },
+    {
+      "id": "check_3",
+      "description": "Check: the student has no leave days left",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_3",
+        "no": "check_4"
+      },
+      "tool": ""
+    },
+    {
+      "id": "do_3",
+      "description": "reject the leave request",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      },
+      "tool": ""
+    },
+    {
+      "id": "check_4",
+      "description": "Check: the leave is longer than 3 days",
+      "kind": "check",
+      "outcomes": {
+        "yes": "do_4",
+        "no": "check_5"
+      },
+      "tool": ""
+    },
+    {
+      "id": "do_4",
+      "description": "call the parents to confirm",
+      "kind": "action",
+      "outcomes": {
+        "done": "check_5"
+      },
+      "tool": ""
+    },
+    {
+      "id": "check_5",
+      "description": "Judge: the reason sounds genuine",
+      "kind": "judge",
+      "outcomes": {
+        "yes": "do_5",
+        "no": "do_6"
+      },
+      "tool": ""
+    },
+    {
+      "id": "do_5",
+      "description": "approve the leave",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      },
+      "tool": ""
+    },
+    {
+      "id": "do_6",
+      "description": "Otherwise send the request to the warden for a decision",
+      "kind": "action",
+      "outcomes": {
+        "done": "END"
+      },
+      "tool": ""
+    }
+  ],
+  "tools": [
+    "email",
+    "leave records"
+  ],
+  "open_questions": [
+    "Not sure what happens during festival holidays."
+  ]
+}

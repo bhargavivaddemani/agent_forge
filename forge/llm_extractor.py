@@ -20,7 +20,9 @@ Return ONLY JSON with this shape:
            {"id": "do_1", "description": "...", "kind": "action",
             "outcomes": {"done": "<step id or END>"}}],
  "tools": ["..."], "open_questions": ["..."]}
-Rules: a check has at least two outcomes; an action has one outcome named "done";
+Step kinds: "check" (a rule decides), "judge" (a language model decides yes or no), "action",
+and "tool" (add a "tool" field with a snake_case name; outcomes "done" and "failed").
+Rules: a check or judge has at least two outcomes; an action has one outcome named "done";
 every outcome points to a step id or END; the first step is the start of the workflow.
 
 Notes:

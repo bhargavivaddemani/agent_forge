@@ -7,7 +7,8 @@
       "kind": "action",
       "outcomes": {
         "done": "do_2"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "do_2",
@@ -15,7 +16,8 @@
       "kind": "action",
       "outcomes": {
         "done": "check_3"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "check_3",
@@ -24,7 +26,8 @@
       "outcomes": {
         "yes": "do_3",
         "no": "check_4"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "do_3",
@@ -32,7 +35,8 @@
       "kind": "action",
       "outcomes": {
         "done": "END"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "check_4",
@@ -41,7 +45,8 @@
       "outcomes": {
         "yes": "do_4",
         "no": "check_5"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "do_4",
@@ -49,7 +54,8 @@
       "kind": "action",
       "outcomes": {
         "done": "check_5"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "check_5",
@@ -58,7 +64,8 @@
       "outcomes": {
         "yes": "do_5",
         "no": "check_6"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "do_5",
@@ -66,7 +73,8 @@
       "kind": "action",
       "outcomes": {
         "done": "END"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "check_6",
@@ -75,7 +83,8 @@
       "outcomes": {
         "yes": "do_6",
         "no": "do_7"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "do_6",
@@ -83,7 +92,8 @@
       "kind": "action",
       "outcomes": {
         "done": "END"
-      }
+      },
+      "tool": ""
     },
     {
       "id": "do_7",
@@ -91,7 +101,8 @@
       "kind": "action",
       "outcomes": {
         "done": "END"
-      }
+      },
+      "tool": ""
     }
   ],
   "tools": [

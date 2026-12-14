@@ -62,3 +62,21 @@ def test_json_round_trip():
     original = expense_map()
     restored = TaskMap.from_json(original.to_json())
     assert restored == original
+
+
+def test_judge_needs_two_outcomes():
+    task_map = expense_map()
+    task_map.steps[0].kind = "judge"
+    task_map.steps[0].outcomes = {"yes": "check_amount"}
+    with pytest.raises(TaskMapError, match="judge needs at least 2"):
+        task_map.validate()
+
+
+def test_tool_step_needs_name_and_done_outcome():
+    task_map = expense_map()
+    task_map.steps[2] = Step("notify_manager", "Look up", "tool", {"done": END})
+    with pytest.raises(TaskMapError, match="tool name"):
+        task_map.validate()
+    task_map.steps[2] = Step("notify_manager", "Look up", "tool", {"failed": END}, tool="records")
+    with pytest.raises(TaskMapError, match="'done'"):
+        task_map.validate()

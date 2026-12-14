@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 from forge.archetypes import classify
 from forge.extractor import extract
 from forge.generator import generate_agent
@@ -35,3 +37,73 @@ def test_checks_default_to_no(tmp_path: Path):
 def test_archetype_fields_are_in_state(tmp_path: Path):
     _, source = load_generated(tmp_path, "it_helpdesk_ticket")
     assert "category: str" in source and "assigned_to: str" in source
+
+
+def invoke_hostel(tmp_path, state, setup=None):
+    module, _ = load_generated(tmp_path, "hostel_leave_request")
+    if setup:
+        setup(module)
+    return module.app.invoke(state)
+
+
+def test_tool_down_ends_gracefully(tmp_path: Path):
+    out = invoke_hostel(tmp_path, {"tools_down": ["leave_records"]})
+    assert out["result"] == "tool failed: leave_records"
+    assert out["trace"] == ["do_1"]
+
+
+def test_tool_is_retried_until_it_works(tmp_path: Path):
+    calls = []
+
+    def flaky(state):
+        calls.append(1)
+        if len(calls) < 3:
+            raise ConnectionError("blip")
+        return {"leave_days_left": 4}
+
+    out = invoke_hostel(tmp_path, {"answers": {"check_5": "yes"}},
+                        lambda m: m.TOOLS.update(leave_records=flaky))
+    assert len(calls) == 3
+    assert out["facts"]["leave_records"] == {"leave_days_left": 4}
+    assert out["result"] == "approve the leave"
+
+
+def test_tool_gives_up_after_three_attempts(tmp_path: Path):
+    calls = []
+
+    def always_down(state):
+        calls.append(1)
+        raise TimeoutError("slow")
+
+    out = invoke_hostel(tmp_path, {}, lambda m: m.TOOLS.update(leave_records=always_down))
+    assert len(calls) == 3 and out["result"] == "tool failed: leave_records"
+
+
+def test_other_tool_errors_are_not_hidden(tmp_path: Path):
+    def buggy(state):
+        raise ValueError("bug in the tool")
+
+    with pytest.raises(ValueError):
+        invoke_hostel(tmp_path, {}, lambda m: m.TOOLS.update(leave_records=buggy))
+
+
+def test_judge_hook_receives_the_question(tmp_path: Path):
+    seen = []
+
+    def judge(step_id, question, state):
+        seen.append((step_id, question))
+        return "yes"
+
+    out = invoke_hostel(tmp_path, {}, lambda m: setattr(m, "JUDGE", judge))
+    assert seen == [("check_5", "the reason sounds genuine")]
+    assert out["result"] == "approve the leave"
+
+
+def test_rules_hook_replaces_the_answer_lookup(tmp_path: Path):
+    def setup(module):
+        module.TOOLS["leave_records"] = lambda state: {"leave_days_left": 0}
+        module.RULES["check_3"] = lambda s: s["facts"]["leave_records"]["leave_days_left"] <= 0
+
+    out = invoke_hostel(tmp_path, {}, setup)
+    assert out["result"] == "reject the leave request"
+    assert out["trace"][-1] == "do_3"
