@@ -1,0 +1,18 @@
+﻿{
+  "result": "Otherwise send the request to the warden for a decision",
+  "trace": [
+    "do_1",
+    "check_2",
+    "check_3",
+    "check_4",
+    "check_5",
+    "do_6"
+  ],
+  "facts": {
+    "leave_records": {
+      "known": true,
+      "name": "Asha",
+      "leave_days_left": 5
+    }
+  }
+}
