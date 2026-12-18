@@ -20,6 +20,7 @@ class State(TypedDict, total=False):
     trace: list[str]
     result: str
     tool_status: str
+    tool_error: str
     tool_data: dict
     tools_down: list[str]
     decision: str
@@ -71,8 +72,8 @@ def do_1(state: State) -> dict:
     # Look up the student's remaining leave days
     try:
         data = _call_with_retry(lambda: TOOLS["leave_records"](state))
-    except (ConnectionError, TimeoutError):
-        return {"tool_status": "failed", "result": "tool failed: leave_records", "trace": state.get("trace", []) + ["do_1"]}
+    except (ConnectionError, TimeoutError) as error:
+        return {"tool_status": "failed", "tool_error": str(error), "result": "tool failed: leave_records", "trace": state.get("trace", []) + ["do_1"]}
     facts = {**state.get("facts", {}), "leave_records": data}
     return {"tool_status": "done", "facts": facts, "result": "Look up the student's remaining leave days", "trace": state.get("trace", []) + ["do_1"]}
 

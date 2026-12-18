@@ -75,7 +75,7 @@ def generate_agent(task_map: TaskMap, archetype: str) -> str:
         "    result: str",
     ]
     if tool_names:
-        out += ["    tool_status: str", "    tool_data: dict", "    tools_down: list[str]"]
+        out += ["    tool_status: str", "    tool_error: str", "    tool_data: dict", "    tools_down: list[str]"]
     out += [f"    {field}: {type_name}" for field, type_name in extra_fields.items()]
     out += ["", "", "RULES: dict = {}"]
     if has_judge:
@@ -104,8 +104,8 @@ def generate_agent(task_map: TaskMap, archetype: str) -> str:
             out += [
                 "    try:",
                 f'        data = _call_with_retry(lambda: TOOLS["{step.tool}"](state))',
-                "    except (ConnectionError, TimeoutError):",
-                f'        return {{"tool_status": "failed", "result": "tool failed: {step.tool}", '
+                "    except (ConnectionError, TimeoutError) as error:",
+                f'        return {{"tool_status": "failed", "tool_error": str(error), "result": "tool failed: {step.tool}", '
                 f'"trace": {_trace(step.id)}}}',
                 f'    facts = {{**state.get("facts", {{}}), "{step.tool}": data}}',
                 f'    return {{"tool_status": "done", "facts": facts, "result": {step.description!r}, '

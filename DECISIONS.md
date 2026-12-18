@@ -144,3 +144,46 @@ Options: let visitors upload agents, let visitors paste code, run only generated
 Chosen: only generated agents, notes capped at 5000 characters, no model key in the app
 Reason: The generated code comes from a fixed template; every piece of visitor text ends up as a quoted string or
 a one-line comment. Model questions are answered by the visitor, so nobody's key can be used or leaked.
+
+## Decision 23: A busy model is retried, then answers "no"
+Options: crash on the first error, retry then crash, retry then answer "no" with a warning
+Chosen: three attempts with a growing wait, then "no" and a warning
+Reason: The first live run with Gemini hit HTTP 503 (the service was busy) and the whole agent crashed, while tool
+steps already had retries. A judge step needed the same care. In an approval workflow "no" is the safe answer: the
+request goes to a person instead of being approved by a model that could not answer.
+Trade-off: a long outage looks like many "no" answers, so the warning goes to stderr and a real deployment would also log it.
+
+## Decision 24: A wrong model name stops the run; only a busy model is retried
+Options: treat every Gemini error as an outage, retry only busy or rate-limit errors and stop on the rest
+Chosen: retry only HTTP 429 and 5xx (and network errors); anything else raises a clear error
+Reason: The first live run returned 404 because the default model name had been retired, and the judge quietly
+answered "no". A configuration mistake must be loud. The default is now the "latest" alias, and
+FORGE_GEMINI_MODEL overrides it.
+
+## Decision 25: A failed tool step keeps the reason; a missing package is a setup error
+Options: say only "tool failed", keep the error text in the state, hide setup problems as outages
+Chosen: the agent stores the error text in `tool_error`; a missing `mcp` package raises its own clear error
+Reason: During the first live run the result said "tool failed" with no way to see why, and the real cause was a
+package that was not installed. An outage should be retried and reported; a setup mistake should be loud.
+
+## Decision 26: The live app repeats Agent Guard's three failure rules instead of importing it
+Options: import agent-guard, copy its package into this repo, repeat the small rule set in the app
+Chosen: repeat the rules (unknown step is "data", connection or timeout error is "tool", anything else is "agent")
+Reason: The two projects stay independent repos. The rules are about 15 lines, so the app can show the idea of
+Guard interactively without a dependency. Agent Guard remains the real tool; the app is a demonstration of it.
+Trade-off: the rules exist in two places, so a change in one must be copied to the other.
+
+## Decision 27: The live app speaks to the person, not to engineers
+Options: show steps and ids, show only a yes/no result, show a decision with analysis and further steps
+Chosen: decision (Approved / Not approved / Next step), analysis of why, further steps
+Reason: A non-technical visitor needs to know the outcome, the reasons in plain words, and what to do next.
+Internal step names stay in the "Technical view". The decision word is read from the ending action, so it also
+works for workflows that are not approvals ("Next step").
+
+## Decision 28: One model call reads the whole description, the rules still decide
+Options: let the model decide everything, let the model answer each rule question and let the agent apply the rules
+Chosen: the model only says which rule statements are true, with a reason; the generated agent applies the rules
+Reason: The decision stays predictable and testable, and the reasons shown come from the rules that actually ran.
+The request text is passed as information, not instructions. Limits: 15 AI checks per visit, the key lives in the
+app's Secrets, and a busy or unreadable model falls back to yes/no questions.
+Trade-off: the app trusts what the person writes about themselves.

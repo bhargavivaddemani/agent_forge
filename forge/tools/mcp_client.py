@@ -26,6 +26,10 @@ async def _call(student_id: str) -> dict:
 
 def mcp_leave_records(state: dict) -> dict:
     try:
+        import mcp  # noqa: F401
+    except ImportError as error:  # a setup problem, not an outage: do not retry or hide it
+        raise RuntimeError("the mcp package is missing: run pip install -r requirements.txt") from error
+    try:
         return asyncio.run(_call(state["request"]["student_id"]))
     except Exception as error:
         raise ConnectionError(f"MCP leave records call failed: {error}") from error

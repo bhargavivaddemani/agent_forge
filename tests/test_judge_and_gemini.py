@@ -64,3 +64,64 @@ def test_gemini_needs_a_key(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
         gemini_complete()
+
+
+def test_judge_retries_a_busy_model():
+    calls = []
+
+    def flaky(prompt):
+        calls.append(1)
+        if len(calls) < 3:
+            raise ConnectionError("HTTP Error 503: Service Unavailable")
+        return "yes"
+
+    waits = []
+    assert make_judge(flaky, sleep=waits.append)("c", "q", STATE) == "yes"
+    assert len(calls) == 3 and waits == [1, 2]
+
+
+def test_judge_answers_no_when_the_model_stays_down(capsys):
+    calls = []
+
+    def down(prompt):
+        calls.append(1)
+        raise ConnectionError("HTTP Error 503: Service Unavailable")
+
+    assert make_judge(down, sleep=lambda s: None)("check_5", "q", STATE) == "no"
+    assert len(calls) == 3
+    assert "model was unavailable for check_5" in capsys.readouterr().err
+
+
+def http_error(code):
+    return urllib.error.HTTPError("https://example.test", code, "x", {}, None)
+
+
+def test_busy_gemini_is_a_retryable_connection_error(monkeypatch):
+    def busy(request, timeout):
+        raise http_error(503)
+
+    monkeypatch.setattr("urllib.request.urlopen", busy)
+    with pytest.raises(ConnectionError, match="503"):
+        gemini_complete(api_key="k")("hello")
+
+
+def test_wrong_model_name_is_not_hidden_as_an_outage(monkeypatch):
+    def not_found(request, timeout):
+        raise http_error(404)
+
+    monkeypatch.setattr("urllib.request.urlopen", not_found)
+    with pytest.raises(RuntimeError, match="FORGE_GEMINI_MODEL"):
+        gemini_complete(api_key="k")("hello")
+
+
+def test_default_model_is_the_latest_alias(monkeypatch):
+    seen = {}
+
+    def ok(request, timeout):
+        seen["url"] = request.full_url
+        return FakeResponse(json.dumps({"candidates": [{"content": {"parts": [{"text": "yes"}]}}]}).encode())
+
+    monkeypatch.delenv("FORGE_GEMINI_MODEL", raising=False)
+    monkeypatch.setattr("urllib.request.urlopen", ok)
+    gemini_complete(api_key="k")("hello")
+    assert seen["url"].endswith("/models/gemini-flash-latest:generateContent")

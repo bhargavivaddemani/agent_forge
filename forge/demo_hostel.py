@@ -50,7 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     request = {"student_id": args.student, "days": args.days, "reason": args.reason,
                "exam_week": args.exam_week}
     out = run(request, make_judge(complete), tool)
-    print(json.dumps({"result": out["result"], "trace": out["trace"], "facts": out.get("facts")}, indent=2))
+    print(json.dumps({"result": out["result"], "trace": out["trace"], "facts": out.get("facts"),
+                      "tool_error": out.get("tool_error")}, indent=2))
     return 0
 
 

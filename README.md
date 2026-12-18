@@ -50,13 +50,21 @@ python -m forge samples/hostel_leave_request.txt --out generated
 python generated/hostel_leave_request.py
 ```
 
-## Live app (try it in the browser)
+## Live app (for anyone, no technical knowledge needed)
 ```
 streamlit run webapp/app.py
 ```
-Write notes (or start from an example), see the steps it found, read the agent it wrote, answer the
-questions yourself and watch which steps run. You can download the agent, the task map, the report, and
-a test case in the format agent-guard reads.
+Three tabs in one app:
+- **Check a request**: describe a request in your own words. The app answers **Approved / Not approved / Next step**,
+  shows an **analysis** of why (each rule, whether it applies, and the reason) and the **further steps**.
+- **Rules (Agent Forge)**: the rules in plain English. Edit them and the checker changes. The generated agent,
+  report and downloads are under "Technical view".
+- **Quality checks (Agent Guard)**: save decisions as checks, run them after every change, see why one failed
+  (agent, tool or data) and which ones are regressions against a baseline.
+
+**AI reading of free text:** add `GEMINI_API_KEY` in the app's Secrets (on Streamlit Cloud: app menu, Settings, Secrets,
+then `GEMINI_API_KEY = "your-key"`). Without a key the app asks yes/no questions instead. The key is never in the repo,
+and each visit is limited to 15 AI checks. The app trusts what the person writes; it does not verify it.
 
 To put it online for free: go to share.streamlit.io, sign in with GitHub, choose **New app**, pick this repo,
 branch `main`, main file `webapp/app.py`, and under advanced settings choose Python 3.12.
@@ -83,7 +91,7 @@ forge/        gemini.py, judge.py, live.py, demo_hostel.py (plugging in real par
 data/         sample leave records
 generated/    output for the samples (a test checks it is up to date)
 webapp/       the Streamlit app
-tests/        70 pytest tests
+tests/        80 pytest tests
 .github/      CI: tests run on every push
 DECISIONS.md  every design choice, with options and reasons
 ```

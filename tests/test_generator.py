@@ -50,6 +50,7 @@ def test_tool_down_ends_gracefully(tmp_path: Path):
     out = invoke_hostel(tmp_path, {"tools_down": ["leave_records"]})
     assert out["result"] == "tool failed: leave_records"
     assert out["trace"] == ["do_1"]
+    assert "leave_records is down" in out["tool_error"]
 
 
 def test_tool_is_retried_until_it_works(tmp_path: Path):

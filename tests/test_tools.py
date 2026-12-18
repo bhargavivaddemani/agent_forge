@@ -80,3 +80,13 @@ def test_mcp_round_trip():
     from forge.tools.mcp_client import mcp_leave_records
 
     assert mcp_leave_records({"request": {"student_id": "S103"}})["leave_days_left"] == 2
+
+
+def test_missing_mcp_package_is_a_clear_setup_error(monkeypatch):
+    import sys
+
+    from forge.tools.mcp_client import mcp_leave_records
+
+    monkeypatch.setitem(sys.modules, "mcp", None)
+    with pytest.raises(RuntimeError, match="pip install -r requirements.txt"):
+        mcp_leave_records({"request": {"student_id": "S101"}})
